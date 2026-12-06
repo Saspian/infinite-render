@@ -59,10 +59,11 @@ router.put("/complete/:id", async (req, res, next) => {
 
 router.put("/edit/:id", async (req, res, next) => {
   const { text } = req.body;
+  const rawUserKey = await getRawUserKey(req.user._id);
   try {
     const task = await Task.findOneAndUpdate(
       { _id: req.params.id },
-      { $set: { text } },
+      { $set: { text: encryptTaskText(text, rawUserKey) } },
       { new: true },
     );
     res.json({ status: "success", data: task });
